@@ -15,17 +15,17 @@
   "epochs": [
    {
     "epoch": 1,
-    "validation_recall": 0.9774,
-    "validation_precision": 0.99177,
-    "threshold": 3.6945269107818604,
-    "minutes": 26.8
+    "validation_recall": 0.92787,
+    "validation_precision": 0.99103,
+    "threshold": 2.607511520385742,
+    "minutes": 23.6
    },
    {
     "epoch": 2,
-    "validation_recall": 0.98667,
-    "validation_precision": 0.99156,
-    "threshold": 1.5820033550262451,
-    "minutes": 25.9
+    "validation_recall": 0.93163,
+    "validation_precision": 0.99106,
+    "threshold": 0.686877965927124,
+    "minutes": 24.0
    }
   ],
   "eligibility": {

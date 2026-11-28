@@ -1,6 +1,6 @@
 {
   "name": "signalcheck",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "private": true,
   "type": "module",
   "description": "Explainable browser-only scam checks with locally trained text and email classifiers",
@@ -11,6 +11,7 @@
     "fetch-data": "python3 scripts/fetch_training_data.py",
     "train": "python3 scripts/train_models.py",
     "train-server": "cd server && ~/.venvs/signalcheck-server/bin/python train.py",
+    "export-browser-model": "~/.venvs/signalcheck-server/bin/python server/export_browser.py",
     "serve-model": "cd server && ~/.venvs/signalcheck-server/bin/uvicorn app:app --port 8000 --no-access-log"
   }
 }

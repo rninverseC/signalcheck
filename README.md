@@ -1,6 +1,6 @@
 # SignalCheck
 
-An explainable, browser-only email and text checker. It combines contextual English scam rules, Spanish and Chinese request checks, optional on-device English translation, local link inspection, and two small learned classifiers—one for texts and one for emails—trained on public spam, smishing, and phishing corpora. No paid API; an optional server check for emails runs only when the visitor turns it on.
+An explainable, browser-only email and text checker. It combines contextual English scam rules, Spanish and Chinese request checks, optional on-device English translation, local link inspection, and two small learned classifiers—one for texts and one for emails—trained on public spam, smishing, and phishing corpora. No paid API and no server: an optional deeper email model also runs on the device when the visitor turns it on.
 
 ## Run or publish
 
@@ -35,11 +35,11 @@ The trained English text and email models are **skipped for all non-English and 
 - **Text model:** trained on the UCI SMS Spam Collection plus the Mendeley SMS Phishing dataset (ham, spam, and smishing). Used for English texts of up to 180 tokens.
 - **Email model:** trained on the Apache SpamAssassin corpus, Enron-Spam, the Nazario phishing corpus, and a synthetic set of modern ordinary and phishing emails written by language models (LLMGen). Used for English emails of at least 20 tokens; only the first 400 tokens are scored. Shorter emails rely on the rules.
 - Both are TF-IDF + logistic regression, exported as JavaScript and run in the browser. A match adds one explained signal ("Wording resembles spam or phishing emails" / "spam or smishing texts") with supporting word associations.
-- The training pipeline downloads every corpus from [research/data-sources.json](research/data-sources.json) with SHA-256 checks, removes duplicates, groups templates before splitting, picks thresholds on validation only, and saves the prepared splits so a future optional server-side model can train and be compared on exactly the same data.
+- The training pipeline downloads every corpus from [research/data-sources.json](research/data-sources.json) with SHA-256 checks, removes duplicates, groups templates before splitting, picks thresholds on validation only, and saves the prepared splits so the optional transformer model can train and be compared on exactly the same data.
 
-## Optional server email model (version 3.2)
+## Optional deeper on-device email model (version 3.3)
 
-A fine-tuned transformer (MiniLM) for English emails can run on a server you host, as an opt-in second opinion. It is **off by default**: it runs on a free Hugging Face Space, and an email is sent there only when the visitor ticks “Also run the deeper server check”. The page's Content-Security-Policy allows no other connection. The first check after a quiet spell can take up to a minute while the Space wakes. On the same held-out public email test it flagged 93.8% of spam/phishing at 0.73% false positives (browser model: 89.7% at 0.97%), and 93.2% of 2025 phishing (browser: 83.6%). It does not change the signal points. A text server model was no better than the browser one, so texts stay in the browser. Training, limits, and deployment: [server/README.md](server/README.md).
+A fine-tuned transformer (MiniLM, quantized to int8 ONNX) for English emails of 20+ words, run in the browser with ONNX Runtime Web as an opt-in second opinion. It is **off by default**. When the visitor ticks “Also run the deeper on-device check”, the page downloads about 38 MB once from the same site (23 MB model, 15 MB WebAssembly runtime) and scores the email on the device. The Content-Security-Policy allows connections to the page's own origin only, so the email cannot be sent anywhere. On the same held-out public email test it flagged 93.5% of spam/phishing at 0.57% false positives (browser model: 89.7% at 0.97%), and 91.3% of 2025 phishing (browser: 83.6%). It does not change the signal points. A text version was no better than the browser text model, so it was not shipped. Training, export, and limits: [server/README.md](server/README.md).
 
 ## What's improved in version 2
 
@@ -83,13 +83,13 @@ npm run evaluate     # end-to-end checker evaluation and JavaScript/Python parit
 
 The downloader verifies every file's SHA-256 against [research/data-sources.json](research/data-sources.json). Training uses only training data to learn the vocabulary and coefficients, and only validation data to choose regularization and the threshold. Normalized templates are grouped before splitting. The test split is not used to choose features, coefficients, or thresholds. JavaScript inference is checked against Python on every held-out message.
 
-Training also writes the prepared splits to `research/data/splits/{text,email}-{train,validation,test}.jsonl` (plus `email-future.jsonl`). The optional server model ([server/](server/)) trains on these files and reports on the same test split, so it can be compared directly with the browser models.
+Training also writes the prepared splits to `research/data/splits/{text,email}-{train,validation,test}.jsonl` (plus `email-future.jsonl`). The optional deeper email model ([server/](server/)) trains on these files and reports on the same test split, so it can be compared directly with the browser models.
 
 `npm run evaluate` without the ignored corpora reports that the public tests are unavailable; it still runs the authored scenarios. Reproduction can vary slightly across platforms and library versions; the recorded versions are pinned in `scripts/requirements-research.txt`.
 
 ## Privacy and hosting
 
-Local use does not require an account. When you publish this repository, visitor access is controlled by the hosting service you choose. Message text and sender details stay in browser memory until cleared or the page is closed. The checker makes no cloud API requests (unless the visitor ticks the optional server email check), visits no pasted links, uses no analytics, and does not persist messages in cookies, local storage, or a server. Model weights and app files are ordinary static assets loaded when the page opens. Optional translation calls the browser’s built-in API; browser-managed language-pack downloads are separate from message processing.
+Local use does not require an account. When you publish this repository, visitor access is controlled by the hosting service you choose. Message text and sender details stay in browser memory until cleared or the page is closed. The checker makes no cloud API requests, visits no pasted links, uses no analytics, and does not persist messages in cookies, local storage, or a server. Model weights and app files are ordinary static assets loaded when the page opens; the optional deeper model and its runtime are loaded from the same site only after the visitor ticks it. Optional translation calls the browser’s built-in API; browser-managed language-pack downloads are separate from message processing.
 
 Copy report explicitly copies matched evidence to your clipboard. Static hosting receives ordinary page requests; the message-content privacy claim concerns the checker code.
 

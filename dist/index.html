@@ -5,16 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Take a second look at suspicious emails and texts. SignalCheck explains common scam indicators privately in your browser.">
   <meta name="theme-color" content="#f6f7f2">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://rninverse-signalcheck-server.hf.space; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <!-- Optional email server model (Hugging Face Space). Its origin must also be the only connect-src above. Set content="" and connect-src 'none' to keep every check on this device. -->
-  <meta name="signalcheck-server-model" content="https://rninverse-signalcheck-server.hf.space">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>SignalCheck — A second look before you click</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=3.2.0">
-  <link rel="stylesheet" href="./layout.css?v=3.2.0">
-  <link rel="stylesheet" href="./learning.css?v=3.2.0">
-  <link rel="stylesheet" href="./languages.css?v=3.2.0">
-  <script type="module" src="./app.mjs?v=3.2.0"></script>
+  <link rel="stylesheet" href="./styles.css?v=3.3.0">
+  <link rel="stylesheet" href="./layout.css?v=3.3.0">
+  <link rel="stylesheet" href="./learning.css?v=3.3.0">
+  <link rel="stylesheet" href="./languages.css?v=3.3.0">
+  <script type="module" src="./app.mjs?v=3.3.0"></script>
 </head>
 <body>
   <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -59,7 +57,7 @@
               <p id="translation-help">Original links and sender details are checked separately. The English text and email models are skipped for non-English messages and translations.</p>
             </details>
           </div>
-          <label class="server-option" id="server-option" hidden><input type="checkbox" id="use-server"><span>Also run the deeper server check <small>English emails of 20+ words. <strong>Sends this email to <span id="server-host"></span></strong>; not stored. Does not change the points.</small></span></label>
+          <label class="deep-option" id="deep-option" hidden><input type="checkbox" id="use-deep"><span>Also run the deeper on-device check <small>English emails of 20+ words. Downloads a ~38 MB model from this site once, then runs on your device. Nothing is sent. Does not change the points.</small></span></label>
           <button class="analyze-button" type="submit"><svg class="icon"><use href="#i-shield"/></svg>Check this message<svg class="icon button-arrow"><use href="#i-arrow"/></svg></button>
           <p class="privacy-note"><svg class="icon"><use href="#i-lock"/></svg>Your message stays in this browser. Analysis happens on your device.</p>
         </form>

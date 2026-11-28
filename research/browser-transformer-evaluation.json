@@ -1,0 +1,82 @@
+{
+ "version": "email-minilm-int8-1",
+ "source": "server/model/email (fine-tuned all-MiniLM-L6-v2)",
+ "format": "ONNX opset 17, dynamic int8 weights",
+ "bytes": 23010392,
+ "max_seq_length": 256,
+ "minimum_words": 20,
+ "threshold": 0.915945291519165,
+ "validation": {
+  "messages": 6388,
+  "ordinary": 2936,
+  "suspicious": 3452,
+  "true_positive": 3218,
+  "false_positive": 26,
+  "true_negative": 2910,
+  "false_negative": 234,
+  "precision": 0.99199,
+  "recall": 0.93221,
+  "false_positive_rate": 0.00886,
+  "accuracy": 0.9593
+ },
+ "test": {
+  "messages": 6438,
+  "ordinary": 3001,
+  "suspicious": 3437,
+  "true_positive": 3214,
+  "false_positive": 17,
+  "true_negative": 2984,
+  "false_negative": 223,
+  "precision": 0.99474,
+  "recall": 0.93512,
+  "false_positive_rate": 0.00566,
+  "accuracy": 0.96272
+ },
+ "test_by_source": {
+  "enron-spam/ham": {
+   "messages": 2166,
+   "flagged": 9,
+   "false_positive_rate": 0.00416
+  },
+  "enron-spam/spam": {
+   "messages": 2021,
+   "flagged": 1880,
+   "recall": 0.93023
+  },
+  "llmgen-phishing/ham": {
+   "messages": 181,
+   "flagged": 0,
+   "false_positive_rate": 0.0
+  },
+  "llmgen-phishing/phishing": {
+   "messages": 381,
+   "flagged": 381,
+   "recall": 1.0
+  },
+  "nazario-phishing/phishing": {
+   "messages": 843,
+   "flagged": 774,
+   "recall": 0.91815
+  },
+  "spamassassin/ham": {
+   "messages": 654,
+   "flagged": 8,
+   "false_positive_rate": 0.01223
+  },
+  "spamassassin/spam": {
+   "messages": 192,
+   "flagged": 179,
+   "recall": 0.93229
+  }
+ },
+ "future_phishing_holdout": {
+  "messages": 426,
+  "flagged": 389,
+  "recall": 0.91315
+ },
+ "versions": {
+  "onnxruntime": "1.31.1",
+  "torch": "2.5.1+cpu"
+ },
+ "warning": "Same public-corpus splits as the other models; see MODEL_CARD.md. Not a measure of modern scam detection."
+}
