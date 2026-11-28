@@ -57,6 +57,11 @@ export const RULES = [
     explanation: 'Claims of guaranteed or risk-free investment returns deserve scrutiny. Neither the investment nor its promoter has been verified.',
   },
   {
+    id: 'adult-solicitation', title: 'Unsolicited adult dating or escort offer', group: 'offer', weight: 28,
+    pattern: /\b(?:escorts?|escort\s+(?:service|agency)|adult\s+(?:dating|friend\s*finder|chat|hookups?)|(?:local|discreet|casual|easy)\s+hook\s*-?\s*ups?|sugar\s+(?:daddy|daddies|baby|babies|mommy)|one[- ]night\s+stands?|(?:hot|horny|lonely|sexy|naughty)\s+(?:singles?|girls?|women|milfs?|wives|housewives)|nude\s+(?:photos?|pics?|chat)|sex\s*chat|casual\s+sex|friends?\s+with\s+benefits)\b/gi,
+    explanation: 'Unsolicited adult dating and escort offers often lead to fake profiles, upfront “verification” or deposit fees, blackmail, or malicious sites.',
+  },
+  {
     id: 'attachment', title: 'Potentially risky file extension', group: 'technical', weight: 28,
     pattern: /\b[\w.-]+\.(?:exe|scr|bat|cmd|msi|vbs|ps1|js|jar|hta)\b/gi,
     explanation: 'The message names a file type that can execute code. This is a text pattern, not an attachment scan.',
