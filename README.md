@@ -1,6 +1,6 @@
 # SignalCheck
 
-An explainable, browser-only email and text checker. It combines contextual English scam rules, Spanish and Chinese request checks, optional on-device English translation, local link inspection, and two small learned classifiers—one for texts and one for emails—trained on public spam, smishing, and phishing corpora. No paid API or server-side message analysis.
+An explainable, browser-only email and text checker. It combines contextual English scam rules, Spanish and Chinese request checks, optional on-device English translation, local link inspection, and two small learned classifiers—one for texts and one for emails—trained on public spam, smishing, and phishing corpora. No paid API; an optional server check for emails runs only when the visitor turns it on.
 
 ## Run or publish
 
@@ -39,7 +39,7 @@ The trained English text and email models are **skipped for all non-English and 
 
 ## Optional server email model (version 3.2)
 
-A fine-tuned transformer (MiniLM) for English emails can run on a server you host, as an opt-in second opinion. It is **off by default**: the published page configures no server and its Content-Security-Policy blocks all requests. When a deployment configures one, visitors see “Also run the deeper server check”; only then is that email sent. On the same held-out public email test it flagged 93.8% of spam/phishing at 0.73% false positives (browser model: 89.7% at 0.97%), and 93.2% of 2025 phishing (browser: 83.6%). It does not change the signal points. A text server model was no better than the browser one, so texts stay in the browser. Training, limits, and deployment: [server/README.md](server/README.md).
+A fine-tuned transformer (MiniLM) for English emails can run on a server you host, as an opt-in second opinion. It is **off by default**: it runs on a free Hugging Face Space, and an email is sent there only when the visitor ticks “Also run the deeper server check”. The page's Content-Security-Policy allows no other connection. The first check after a quiet spell can take up to a minute while the Space wakes. On the same held-out public email test it flagged 93.8% of spam/phishing at 0.73% false positives (browser model: 89.7% at 0.97%), and 93.2% of 2025 phishing (browser: 83.6%). It does not change the signal points. A text server model was no better than the browser one, so texts stay in the browser. Training, limits, and deployment: [server/README.md](server/README.md).
 
 ## What's improved in version 2
 
@@ -89,7 +89,7 @@ Training also writes the prepared splits to `research/data/splits/{text,email}-{
 
 ## Privacy and hosting
 
-Local use does not require an account. When you publish this repository, visitor access is controlled by the hosting service you choose. Message text and sender details stay in browser memory until cleared or the page is closed. The checker makes no cloud API requests (unless a deployment configures the optional server email model and the visitor opts in), visits no pasted links, uses no analytics, and does not persist messages in cookies, local storage, or a server. Model weights and app files are ordinary static assets loaded when the page opens. Optional translation calls the browser’s built-in API; browser-managed language-pack downloads are separate from message processing.
+Local use does not require an account. When you publish this repository, visitor access is controlled by the hosting service you choose. Message text and sender details stay in browser memory until cleared or the page is closed. The checker makes no cloud API requests (unless the visitor ticks the optional server email check), visits no pasted links, uses no analytics, and does not persist messages in cookies, local storage, or a server. Model weights and app files are ordinary static assets loaded when the page opens. Optional translation calls the browser’s built-in API; browser-managed language-pack downloads are separate from message processing.
 
 Copy report explicitly copies matched evidence to your clipboard. Static hosting receives ordinary page requests; the message-content privacy claim concerns the checker code.
 

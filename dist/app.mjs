@@ -3,7 +3,7 @@ import { getFindingExplanation, getScoreExplanation } from './explanations.mjs?v
 import { languageName } from './languages.mjs?v=3.2.0';
 import { hasTranslator, translateToEnglish } from './translator.mjs?v=3.2.0';
 import { SAMPLES } from './samples.mjs?v=3.2.0';
-import { checkWithServer, serverModelUrl, SERVER_MINIMUM_WORDS } from './server-model.mjs?v=3.2.0';
+import { checkWithServer, serverModelUrl, SERVER_MINIMUM_WORDS, SERVER_TIMEOUT_MS, SERVER_WAKING_NOTICE_MS } from './server-model.mjs?v=3.2.0';
 
 const isModelFinding = finding => /^(?:text|email)-pattern$/.test(finding.id);
 
@@ -233,7 +233,8 @@ async function runServerCheck(result) {
   if ((result.model?.tokenCount ?? 0) < SERVER_MINIMUM_WORDS) { panel.append(el('p', '', `Skipped: the server model needs at least ${SERVER_MINIMUM_WORDS} words, so the rules above handle short emails. Nothing was sent.`)); return; }
   const status = el('p', '', 'Checking with the server model…'); panel.append(status);
   const controller = serverController = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 30000);
+  const timer = setTimeout(() => controller.abort(), SERVER_TIMEOUT_MS);
+  const waking = setTimeout(() => { status.textContent = 'Waking up the server model. It sleeps when unused, so the first check can take up to a minute…'; }, SERVER_WAKING_NOTICE_MS);
   try {
     const server = await checkWithServer({ message: result.message }, { url: serverUrl, signal: controller.signal });
     if (controller !== serverController) return;
@@ -245,7 +246,7 @@ async function runServerCheck(result) {
   } catch (error) {
     if (controller !== serverController) return;
     status.textContent = error.name === 'AbortError' ? 'The server model did not respond in time. The browser result above is unaffected.' : `${error.message} The browser result above is unaffected.`;
-  } finally { clearTimeout(timer); if (controller === serverController) serverController = null; }
+  } finally { clearTimeout(timer); clearTimeout(waking); if (controller === serverController) serverController = null; }
 }
 async function copyReport(result, button) {
   const report = ['SignalCheck — message analysis', `Detector version: ${result.version}`, `Message type: ${result.type}`, `Message language: ${languageName(result.language)}`, `Coverage: ${result.coverage}. ${result.languageNotice}`, `Translation: ${result.translation ? result.translationOrigin + '; English rules used; English text and email models skipped' : 'not used'}`, `Concern: ${result.label}`, `Signal points: ${result.score}/100. This is not a percentage chance of a scam.`, 'Related signals share a limit; the displayed total is capped at 100.', result.model ? `Local ${result.model.kind} model (${result.model.version}): ${result.model.applicable ? result.model.matched ? 'matched' : 'screened, no match' : 'outside length or vocabulary limits'}` : 'Learned models not used for this message.', result.server?.applicable ? `Server email model (${result.server.version}, opt-in): ${result.server.matched ? 'matched' : 'no match'}; margin ${result.server.margin.toFixed(2)} vs threshold ${result.server.threshold.toFixed(2)}. Does not change the points.` : 'Server model not used.', '', ...result.findings.map(f => {

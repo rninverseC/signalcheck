@@ -1,6 +1,6 @@
 # Optional SignalCheck server model (emails)
 
-SignalCheck stays browser-only unless a deployment sets the server URL **and** a visitor ticks “Also run the deeper server check”. The published page ships with no server configured and a Content-Security-Policy of `connect-src 'none'`, so the browser itself blocks any request. The server scores the email in memory and does not store or log it (uvicorn access logs are off; FastAPI does not log request bodies).
+SignalCheck's browser checks always run on the visitor's device. The published page points at the Hugging Face Space [Rninverse/signalcheck-server](https://huggingface.co/spaces/Rninverse/signalcheck-server) and allows only that origin in its Content-Security-Policy `connect-src`, but nothing is sent unless a visitor ticks “Also run the deeper server check” for an English email of 20+ words. The server scores the email in memory and does not store or log it (uvicorn access logs are off; FastAPI does not log request bodies). The free Space sleeps when unused, so the first check after a quiet spell can take up to a minute; the page waits 90 seconds and says it is waking the server.
 
 ## Model
 
@@ -40,6 +40,14 @@ In a copy of `dist/index.html`, set `<meta name="signalcheck-server-model" conte
 
 ## Deploy
 
-Build `server/Dockerfile` (after training) on any container host, for example a Hugging Face Docker Space. Set `ALLOWED_ORIGINS` to the site's origin (for example `https://<user>.github.io`). In `dist/index.html`, set the `signalcheck-server-model` meta tag to the server's https origin and add the same origin to `connect-src`; `tests/server-model.test.mjs` checks they match. Only https origins (or localhost) are accepted.
+The live server is a free Hugging Face Docker Space. After training, redeploy with:
+
+```sh
+HF_TOKEN=<write token> ~/.venvs/signalcheck-server/bin/python server/deploy_space.py Rninverse/signalcheck-server https://rninversec.github.io
+```
+
+It creates the Space if needed, sets `ALLOWED_ORIGINS` (CORS) to the site's origin, and uploads `space-README.md` (the Space config) as `README.md`, `Dockerfile`, the server code and `model/email/`. The Space builds the image itself. Any other container host works the same way: build `server/Dockerfile` and set `ALLOWED_ORIGINS`.
+
+In `dist/index.html`, the `signalcheck-server-model` meta tag holds the server's https origin and `connect-src` must be exactly that origin; `tests/server-model.test.mjs` checks this. To make the page fully browser-only again, set the meta content to `""` and `connect-src` to `'none'`.
 
 API: `POST /analyze` with `{"message": "...", "type": "email"}` returns `{kind, version, applicable, margin, threshold, matched, truncated}` (`applicable: false` with `minimum_words` for emails under 20 words). `GET /health` reports the version.

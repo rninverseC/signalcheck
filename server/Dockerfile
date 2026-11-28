@@ -6,5 +6,5 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app.py encoder.py ./
 COPY model/email ./model/email
-ENV PORT=7860 TORCH_THREADS=2
+ENV PORT=7860 TORCH_THREADS=2 HF_HOME=/tmp/hf
 CMD ["sh", "-c", "uvicorn app:app --host 0.0.0.0 --port ${PORT} --no-access-log"]

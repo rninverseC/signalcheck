@@ -7,9 +7,10 @@ const html = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8'
 const configured = html.match(/<meta name="signalcheck-server-model" content="([^"]*)">/)[1];
 const connectSrc = html.match(/connect-src ([^;"]+)/)[1].trim();
 
-test('the published page is browser-only: no server configured and the browser blocks all requests', () => {
-  assert.equal(configured, '');
-  assert.equal(connectSrc, "'none'");
+test('the page can only connect to the configured server model, or nowhere', () => {
+  const url = serverModelUrl(configured);
+  assert.equal(connectSrc, url || "'none'");
+  if (configured) assert.ok(url.startsWith('https://'), 'the published server must use https');
 });
 
 test('a configured server must also be allowed by connect-src', () => {

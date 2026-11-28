@@ -4,6 +4,9 @@
 // default, so the browser itself blocks any request). Even then, nothing is sent
 // unless the user ticks the deeper-check option.
 export const SERVER_MINIMUM_WORDS = 20;
+// The free host sleeps when idle; waking it can take most of a minute.
+export const SERVER_TIMEOUT_MS = 90000;
+export const SERVER_WAKING_NOTICE_MS = 4000;
 
 export function serverModelUrl(configured = globalThis.document?.querySelector('meta[name="signalcheck-server-model"]')?.content ?? '') {
   try {

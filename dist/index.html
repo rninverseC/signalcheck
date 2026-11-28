@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Take a second look at suspicious emails and texts. SignalCheck explains common scam indicators privately in your browser.">
   <meta name="theme-color" content="#f6f7f2">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <!-- Optional email server model: set its https origin here and add the same origin to connect-src above. Empty keeps every check on this device. -->
-  <meta name="signalcheck-server-model" content="">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://rninverse-signalcheck-server.hf.space; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <!-- Optional email server model (Hugging Face Space). Its origin must also be the only connect-src above. Set content="" and connect-src 'none' to keep every check on this device. -->
+  <meta name="signalcheck-server-model" content="https://rninverse-signalcheck-server.hf.space">
   <title>SignalCheck — A second look before you click</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css?v=3.2.0">
