@@ -24,6 +24,7 @@ export const LANGUAGE_RULES = {
     rule('account-threat', /\b(?:cuenta\b[^.!?\n]{0,35}?\b(?:suspendida|bloqueada|cerrada)|(?:suspenderemos|bloquearemos|cerraremos)\s+tu\s+cuenta)\b/giu),
     rule('urgency', /\b(?:urgente|inmediatamente|act[uú]a\s+ahora|[uú]ltimo\s+aviso|en\s+(?:\d+|dos|una)\s+(?:horas?|minutos?))\b/giu),
     rule('payment', /\b(?:pago\s+(?:pendiente|requerido|vencido)|paga\s+(?:la|el|tu)|tarifa\s+de\s+(?:entrega|reenv[ií]o))\b/giu),
+    rule('adult-solicitation', /\b(?:(?:acompa[nñ]antes?|escorts?)\s+(?:de\s+lujo|vip|independientes?|sexys?|calientes)|citas\s+(?:para\s+adultos|calientes|discretas)|chicas\s+(?:calientes|sexys?)|sexo\s+casual|encuentros\s+(?:sexuales|discretos|casuales))\b/giu),
     rule('login-link', /\b(?:inicia|inicie)\s+sesi[oó]n\b|\b(?:verifica|verifique|confirma|confirme)\s+(?:tu|su)\s+(?:cuenta|identidad)\b/giu),
     rule('toll-payment', /\bpeajes?\s+(?:pendientes?|impagados?|vencidos?)\b/giu),
   ],
@@ -46,10 +47,27 @@ export const LANGUAGE_RULES = {
     rule('account-threat', /(?:[账帳][户戶]|[账帳][号號])[^。！？.!?\n]{0,25}?(?:[冻凍][结結]|封[锁鎖]|停用|[关關][闭閉]|[锁鎖]定)/giu),
     rule('urgency', /(?:[紧緊]急|立即|马上|馬上|最[后後](?:警告|通知)|(?:\d+|一|两|兩|二|三|十)[分小][钟時时]?[^。！？.!?\n]{0,3}?(?:[内內]|到期)|\d+\s*(?:小[时時]|分[钟鐘])[内內])/giu),
     rule('payment', /(?:支付[费費]用|支付[运運][费費]|付款失[败敗]|[费費]用逾期|[补補]交[费費]用|[补補]交[运運][费費])/giu),
+    rule('adult-solicitation', /(?:成人(?:交友|[约約][会會]|[视視][频頻]|直播)|伴[游遊]|外[围圍](?:女|模特)|[约約]炮|一夜情|援交|[楼樓]凤|[楼樓]鳳|包[养養]|同城(?:[约約][会會]|交友|[约約]|速配)|私密[约約][会會]|裸聊|特殊服[务務]|全套服[务務]|[风風][骚騷]|兼[职職]妹)/gu),
     rule('login-link', /(?:登[录錄入]|[验驗][证證](?:你的)?(?:身份|[账帳][户戶])|[确確][认認](?:你的)?[账帳][户戶])/giu),
     rule('toll-payment', /(?:未[缴繳](?:纳|納)?[过過]路[费費]|[过過]路[费費](?:欠[费費]|未付)|[通道]行[费費]欠[费費])/giu),
   ],
 };
+
+// Ends a URL at whitespace, CJK punctuation, or an ASCII , ; ! followed by
+// non-ASCII text, so internationalized hostnames are skipped but Chinese prose
+// glued to a link after punctuation is kept.
+const URL_IN_PROSE = /(?:https?:\/\/|hxxps?:\/\/|www\.)(?:[^\s，。！？、；：（）「」『』,;!]|[,;!](?=[!-~]))+/giu;
+
+// Picks Chinese when Han characters outnumber Latin letters, so a message
+// pasted with the default English setting still gets Chinese request rules.
+export function detectChinese(text) {
+  const prose = String(text ?? '').replace(URL_IN_PROSE, '');
+  if (/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(prose)) return null;
+  const han = prose.match(/\p{Script=Han}/gu)?.length ?? 0;
+  if (han < 4 || han < (prose.match(/\p{Script=Latin}/gu)?.length ?? 0)) return null;
+  const count = chars => [...prose].filter(c => chars.includes(c)).length;
+  return count('們這個說會與為時來對發國經帳戶驗證碼請轉資點擊錄門務約遊圍養樓職') > count('们这个说会与为时来对发国经账户验证码请转资点击录门务约游围养楼职') ? 'zh-Hant' : 'zh';
+}
 
 export function isLanguageNegated(text, start, code) {
   // Approximate clause-local safeguards, not general language understanding.
@@ -61,7 +79,7 @@ export function isLanguageNegated(text, start, code) {
 export function sourceScriptMismatch(text, code) {
   // Avoid a reassuring zero when a clearly different writing system was selected.
   // Strip URLs, which may legitimately have internationalized hostnames.
-  const prose = text.replace(/(?:https?:\/\/|hxxps?:\/\/|www\.)\S+/giu, '');
+  const prose = text.replace(URL_IN_PROSE, '');
   if (code === 'en' || code === 'es') return /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Hangul}]{3}/u.test(prose);
   return /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Hangul}]{3}/u.test(prose);
 }

@@ -1,9 +1,9 @@
-import { analyzeMessage, highlightRanges, MAX_LENGTH } from './analyzer.mjs?v=3.3.0';
-import { getFindingExplanation, getScoreExplanation } from './explanations.mjs?v=3.3.0';
-import { languageName } from './languages.mjs?v=3.3.0';
-import { hasTranslator, translateToEnglish } from './translator.mjs?v=3.3.0';
-import { SAMPLES } from './samples.mjs?v=3.3.0';
-import { checkDeep, DEEP_MINIMUM_WORDS } from './deep-model.mjs?v=3.3.0';
+import { analyzeMessage, highlightRanges, MAX_LENGTH } from './analyzer.mjs?v=3.4.0';
+import { getFindingExplanation, getScoreExplanation } from './explanations.mjs?v=3.4.0';
+import { detectChinese, languageName } from './languages.mjs?v=3.4.0';
+import { hasTranslator, translateToEnglish } from './translator.mjs?v=3.4.0';
+import { SAMPLES } from './samples.mjs?v=3.4.0';
+import { checkDeep, DEEP_MINIMUM_WORDS } from './deep-model.mjs?v=3.4.0';
 
 const isModelFinding = finding => /^(?:text|email)-pattern$/.test(finding.id);
 
@@ -64,7 +64,8 @@ function updateLanguage() {
   message.lang = language.value;
   resetTranslation(); updateInputs();
 }
-language.addEventListener('change', updateLanguage);
+let autoLanguage = null;
+language.addEventListener('change', () => { autoLanguage = null; updateLanguage(); });
 message.addEventListener('input', () => { resetTranslation(); updateInputs(); });
 translation.addEventListener('input', () => {
   translationController?.abort(); translationController = null;
@@ -102,7 +103,7 @@ $('#clear-button').addEventListener('click', () => {
 });
 document.querySelectorAll('[data-example]').forEach(button => button.addEventListener('click', () => {
   const sample = SAMPLES[button.dataset.example];
-  message.value = sample.message; sender.value = sample.sender; language.value = sample.language || 'en'; updateLanguage();
+  message.value = sample.message; sender.value = sample.sender; language.value = sample.language || 'en'; autoLanguage = null; updateLanguage();
   form.querySelector(`[value="${sample.type}"]`).checked = true;
   updateType(); updateInputs(); isSample = true;
   if (button.dataset.autoCheck === 'true') {
@@ -210,7 +211,12 @@ form.addEventListener('submit', event => {
   try {
     if (message.value.length > MAX_LENGTH) throw new Error('Please keep the message under 20,000 characters.');
     if (translationController) throw new Error('Wait for the translation to finish, or edit the original message to cancel it.');
+    if (autoLanguage && language.value === autoLanguage && !translation.value.trim()) { language.value = 'en'; updateLanguage(); }
+    autoLanguage = null;
+    const detected = language.value === 'en' && !translation.value.trim() ? detectChinese(message.value) : null;
+    if (detected) { language.value = detected; updateLanguage(); autoLanguage = detected; }
     latestResult = analyzeMessage({ message: message.value, sender: sender.value, type: currentType(), language: language.value, translation: translation.value, translationOrigin });
+    if (detected) latestResult.languageNotice = `Message language switched to ${languageName(detected)} because the message is written in Chinese. ${latestResult.languageNotice}`;
     render(latestResult);
     if (useDeep.checked && latestResult.type === 'email') runDeepCheck(latestResult);
   } catch (error) {

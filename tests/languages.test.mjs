@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { analyzeMessage, highlightRanges } from '../dist/analyzer.mjs';
 import { SAMPLES } from '../dist/samples.mjs';
+import { detectChinese, sourceScriptMismatch } from '../dist/languages.mjs';
 import { getFindingExplanation } from '../dist/explanations.mjs';
 import { hasTranslator, translateToEnglish } from '../dist/translator.mjs';
 const check = (message, language, extra = {}) => analyzeMessage({ message, language, type: 'text', ...extra });
@@ -130,4 +131,27 @@ test('cancelled and failed translation releases resources and never returns stal
   assert.equal(destroyed,1);
   const failed = {availability:async()=> 'available',create:async()=>({translate:async()=>{throw Error('model error');},destroy(){destroyed++;}})};
   await assert.rejects(translateToEnglish('Hola','es',{api:failed}), /model error/); assert.equal(destroyed,2);
+});
+
+const escortSpam = '🔥 全美华人夜生活指南｜同城高端私密约会第一站\n\n北美华人圈人气最高的成人交友与伴游平台，每日更新：高颜值白富美、在校清纯学生、风骚少妇、高级外围女。严格真人验证、全美各州秒配、线下安全直达。https://346.hk 🎯 拒绝寂寞，今晚就约，极致体验即刻开启！';
+test('Chinese adult/escort spam with a link is high concern', () => {
+  for (const type of ['text', 'email']) {
+    const result = analyzeMessage({ message: escortSpam, language: detectChinese(escortSpam), type });
+    assert.equal(result.level, 'high'); assert.ok(has(result, 'adult-solicitation')); assert.ok(has(result, 'adult-link'));
+  }
+  assert.ok(has(check('伴遊服務，同城約會，私密約會 https://x.example', 'zh-Hant'), 'adult-link'));
+  assert.ok(has(check('Chicas calientes y citas discretas: https://x.example', 'es'), 'adult-solicitation'));
+  assert.equal(has(check('Los acompañantes deben registrarse en la entrada: https://evento.example', 'es'), 'adult-solicitation'), false);
+});
+test('Chinese text pasted with English selected is detected, and ordinary Chinese is not adult spam', () => {
+  assert.equal(detectChinese(escortSpam), 'zh');
+  assert.equal(detectChinese('請將你的驗證碼發給我，帳戶會被凍結。'), 'zh-Hant');
+  assert.equal(detectChinese('Meeting with 王伟 tomorrow at the office.'), null);
+  assert.equal(detectChinese('こんにちは、明日の会議です。'), null);
+  assert.equal(detectChinese('看这里https://x.example，同城约会，私密约会，今晚就约'), 'zh');
+  assert.equal(detectChinese('看这里https://x.example,同城约会,私密约会,今晚就约'), 'zh');
+  assert.equal(detectChinese('Please log in at https://银行登录.中国/验证 today.'), null);
+  assert.equal(sourceScriptMismatch('Please log in at https://银行登录.中国/验证 today.', 'en'), false);
+  assert.equal(sourceScriptMismatch('Search results: https://x.example/?银行登录 for your account.', 'en'), false);
+  for (const message of ['周末一起去吃火锅吗？', '包裹已送达，请查收。', '不要回复成人交友广告。', '维修师傅提供上门服务，预约：https://repair.example']) assert.equal(has(check(message, 'zh'), 'adult-solicitation'), false, message);
 });

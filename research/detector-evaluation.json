@@ -90,7 +90,7 @@
     }
   },
   "public_email_test": {
-    "warning": "Public email ham, spam, and phishing labels (SpamAssassin, Enron-Spam, Nazario). Sources differ in era and collection method. No further tuning on these test results.",
+    "warning": "Public email ham, spam, and phishing labels (SpamAssassin, Enron-Spam, Nazario, synthetic LLMGen). Sources differ in era and collection method. No further tuning on these test results.",
     "inference_parity_max_error": 1.4645795687329155e-10,
     "baseline_v1": {
       "true_positive": 615,
@@ -104,15 +104,15 @@
       "accuracy": 0.548
     },
     "current": {
-      "true_positive": 3085,
+      "true_positive": 3086,
       "false_positive": 84,
       "true_negative": 2917,
-      "false_negative": 352,
+      "false_negative": 351,
       "messages": 6438,
-      "precision": 0.97349,
-      "recall": 0.89759,
+      "precision": 0.9735,
+      "recall": 0.89788,
       "false_positive_rate": 0.02799,
-      "accuracy": 0.93228
+      "accuracy": 0.93243
     },
     "runtime_model_only": {
       "true_positive": 3083,

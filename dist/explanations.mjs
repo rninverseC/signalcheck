@@ -1,5 +1,5 @@
 // Presentation only: these explanations never change a detector decision.
-import { displayedLinkMismatches } from './link-checks.mjs?v=3.3.0';
+import { displayedLinkMismatches } from './link-checks.mjs?v=3.4.0';
 const explain = (why, next, limit) => ({ why, next, limit });
 export const EXPLANATIONS = {
   credentials: explain('A password or sign-in code can give someone access to your account. A request to share one deserves a pause.', 'Do not send the password or code in a reply. If you need to sign in, open the official app yourself.', 'Entering a password in a real sign-in screen can be normal. This checker cannot verify who is asking.'),
@@ -11,6 +11,8 @@ export const EXPLANATIONS = {
   'advance-fee': explain('A promise of earnings or a reward may be used to persuade you to pay money first.', 'Do not make the requested deposit or fee payment until you have independently verified the offer.', 'The checker cannot verify the employer, prize, or supposed earnings.'),
   'task-job': explain('Simple paid tasks can be used to build trust before asking you to deposit money to access supposed earnings.', 'Research the employer independently, and pause if you are asked to pay to withdraw your wages.', 'This resembles a known recruiting pattern. It does not verify whether a particular job is real.'),
   'remote-access': explain('Remote access software can let someone see or control your device.', 'Verify the support request through your existing IT contact before installing software or granting access.', 'Remote support can be legitimate when you requested it. This checker does not know that context.'),
+  'adult-solicitation': explain('Unsolicited adult dating or escort offers are a common lure. They often lead to fake profiles, upfront deposit or “verification” fees, blackmail, or sites that steal card details.', 'Do not reply, pay, or open the link. Delete it or use your app’s report-spam option.', 'The wording matched a known lure; the checker cannot tell who sent it.'),
+  'adult-link': explain('The offer pushes you to a site the checker cannot vouch for. Such sites often charge sign-up fees or collect card and personal details.', 'Do not open the link or enter payment details.', 'The checker does not visit links or look up their reputation.'),
   investment: explain('Promises of certain profits can make a risky or invented investment seem dependable.', 'Investigate the investment and the person offering it using independent sources before sending money.', 'The message wording does not establish the investment’s actual risk or legitimacy.'),
   attachment: explain('The named file type can run code on a device instead of simply displaying a document.', 'Verify why you received the file and who sent it before opening it.', 'No file was uploaded or scanned. A filename alone cannot establish whether the file is harmful.'),
   secrecy: explain('Keeping the request secret can stop you from asking someone who might notice a problem.', 'Check the request with someone you trust before acting, using a contact outside this message.', 'Confidentiality can be legitimate. Consider what you are being asked to do and why.'),
