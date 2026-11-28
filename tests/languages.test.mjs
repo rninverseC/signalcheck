@@ -141,6 +141,7 @@ test('Chinese adult/escort spam with a link is high concern', () => {
   }
   assert.ok(has(check('伴遊服務，同城約會，私密約會 https://x.example', 'zh-Hant'), 'adult-link'));
   assert.ok(has(check('Chicas calientes y citas discretas: https://x.example', 'es'), 'adult-solicitation'));
+  assert.equal(has(check('Los acompañantes deben registrarse en la entrada: https://evento.example', 'es'), 'adult-solicitation'), false);
 });
 test('Chinese text pasted with English selected is detected, and ordinary Chinese is not adult spam', () => {
   assert.equal(detectChinese(escortSpam), 'zh');
@@ -148,5 +149,5 @@ test('Chinese text pasted with English selected is detected, and ordinary Chines
   assert.equal(detectChinese('Meeting with 王伟 tomorrow at the office.'), null);
   assert.equal(detectChinese('こんにちは、明日の会議です。'), null);
   assert.equal(detectChinese('看这里https://x.example，同城约会，私密约会，今晚就约'), 'zh');
-  for (const message of ['周末一起去吃火锅吗？', '包裹已送达，请查收。', '不要回复成人交友广告。']) assert.equal(has(check(message, 'zh'), 'adult-solicitation'), false, message);
+  for (const message of ['周末一起去吃火锅吗？', '包裹已送达，请查收。', '不要回复成人交友广告。', '维修师傅提供上门服务，预约：https://repair.example']) assert.equal(has(check(message, 'zh'), 'adult-solicitation'), false, message);
 });

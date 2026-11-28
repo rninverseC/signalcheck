@@ -58,7 +58,7 @@ export const RULES = [
   },
   {
     id: 'adult-solicitation', title: 'Unsolicited adult dating or escort offer', group: 'offer', weight: 28,
-    pattern: /\b(?:escorts?|escort\s+(?:service|agency)|adult\s+(?:dating|friend\s*finder|chat|hookups?)|(?:local|discreet|casual|easy)\s+hook\s*-?\s*ups?|sugar\s+(?:daddy|daddies|baby|babies|mommy)|one[- ]night\s+stands?|(?:hot|horny|lonely|sexy|naughty)\s+(?:singles?|girls?|women|milfs?|wives|housewives)|nude\s+(?:photos?|pics?|chat)|sex\s*chat|casual\s+sex|friends?\s+with\s+benefits)\b/gi,
+    pattern: /\b(?:escort\s+(?:services?|agency|agencies|girls?|ladies)|(?:vip|independent|private)\s+escorts?|adult\s+(?:dating|friend\s*finder|chat|hookups?)|(?:local|discreet|casual|easy)\s+hook\s*-?\s*ups?|sugar\s+(?:daddy|daddies|baby|babies|mommy)|one[- ]night\s+stands?|(?:hot|horny|lonely|sexy|naughty)\s+(?:singles?|girls?|women|milfs?|wives|housewives)|nude\s+(?:photos?|pics?|chat)|sex\s*chat|casual\s+sex|friends?\s+with\s+benefits)\b/gi,
     explanation: 'Unsolicited adult dating and escort offers often lead to fake profiles, upfront “verification” or deposit fees, blackmail, or malicious sites.',
   },
   {

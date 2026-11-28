@@ -137,5 +137,5 @@ test('an unencrypted link adds points only alongside a request to act or share d
 test('English adult/escort lures with a link are high concern, ordinary wording is not', () => {
   const result = check('Hot singles in your area want to meet tonight! Discreet hookups, no strings: https://meet-now.example');
   assert.ok(has(result, 'adult-solicitation')); assert.ok(has(result, 'adult-link')); assert.equal(result.level, 'high');
-  for (const message of ['Can you hook up the printer to the new laptop?', 'The single women’s soccer league starts Saturday.', 'Never reply to escort spam texts.']) assert.equal(has(check(message), 'adult-solicitation'), false, message);
+  for (const message of ['Can you hook up the printer to the new laptop?', 'The single women’s soccer league starts Saturday.', 'Never reply to escort spam texts.', 'Our guide escorts visitors to the museum entrance: https://museum.example/tour']) assert.equal(has(check(message), 'adult-solicitation'), false, message);
 });
