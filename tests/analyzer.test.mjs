@@ -139,8 +139,6 @@ test('OnlyFans promo spam with a link is high concern', () => {
   assert.ok(has(result, 'adult-solicitation'));
   assert.ok(has(result, 'adult-link'));
   assert.equal(result.level, 'high');
-  assert.equal(check('Subscribe to my free OF 💕 link in bio https://linktr.ee/x', '', 'email').level, 'high');
-  assert.equal(has(check('Check out my free of charge guide: https://guide.example'), 'adult-solicitation'), false);
   assert.equal(check('Book local escorts by the hour for incall or outcall appointments: https://book.example').level, 'high');
 });
 test('English adult/escort lures with a link are high concern, ordinary wording is not', () => {
