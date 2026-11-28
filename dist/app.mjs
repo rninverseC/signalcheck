@@ -1,8 +1,9 @@
-import { analyzeMessage, highlightRanges, MAX_LENGTH } from './analyzer.mjs?v=3.1.0';
-import { getFindingExplanation, getScoreExplanation } from './explanations.mjs?v=3.1.0';
-import { languageName } from './languages.mjs?v=3.1.0';
-import { hasTranslator, translateToEnglish } from './translator.mjs?v=3.1.0';
-import { SAMPLES } from './samples.mjs?v=3.1.0';
+import { analyzeMessage, highlightRanges, MAX_LENGTH } from './analyzer.mjs?v=3.3.0';
+import { getFindingExplanation, getScoreExplanation } from './explanations.mjs?v=3.3.0';
+import { languageName } from './languages.mjs?v=3.3.0';
+import { hasTranslator, translateToEnglish } from './translator.mjs?v=3.3.0';
+import { SAMPLES } from './samples.mjs?v=3.3.0';
+import { checkDeep, DEEP_MINIMUM_WORDS } from './deep-model.mjs?v=3.3.0';
 
 const isModelFinding = finding => /^(?:text|email)-pattern$/.test(finding.id);
 
@@ -18,6 +19,10 @@ const language = $('#message-language');
 const translation = $('#english-translation');
 let translationOrigin = 'manual';
 let translationController = null;
+let deepRun = 0;
+const useDeep = $('#use-deep');
+const showDeepOption = () => { $('#deep-option').hidden = currentType() !== 'email'; };
+form.querySelectorAll('[name="message-type"]').forEach(radio => radio.addEventListener('change', showDeepOption)); showDeepOption();
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -207,12 +212,33 @@ form.addEventListener('submit', event => {
     if (translationController) throw new Error('Wait for the translation to finish, or edit the original message to cancel it.');
     latestResult = analyzeMessage({ message: message.value, sender: sender.value, type: currentType(), language: language.value, translation: translation.value, translationOrigin });
     render(latestResult);
+    if (useDeep.checked && latestResult.type === 'email') runDeepCheck(latestResult);
   } catch (error) {
     $('#message-error').textContent = error.message; $('#message-error').hidden = false; message.setAttribute('aria-invalid', 'true'); message.focus();
   }
 });
+async function runDeepCheck(result) {
+  const run = ++deepRun;
+  const panel = el('section', 'deep-model'); panel.setAttribute('aria-live', 'polite');
+  panel.append(el('h3', '', 'Deeper on-device check'));
+  content.querySelector('.next-steps')?.before(panel);
+  if (result.language !== 'en' || result.coverage !== 'direct') { panel.append(el('p', '', 'Skipped: the deeper model was trained on English emails only.')); return; }
+  if ((result.model?.tokenCount ?? 0) < DEEP_MINIMUM_WORDS) { panel.append(el('p', '', `Skipped: the deeper model needs at least ${DEEP_MINIMUM_WORDS} words, so the rules above handle short emails.`)); return; }
+  const status = el('p', '', 'Loading the deeper model on this device. The first time downloads about 38 MB; later checks reuse it…'); panel.append(status);
+  try {
+    const deep = await checkDeep({ message: result.message });
+    if (run !== deepRun || latestResult !== result) return;
+    status.textContent = deep.matched ? 'The deeper model found this wording similar to spam or phishing in its training data.' : 'The deeper model did not find a strong spam or phishing pattern.';
+    panel.append(el('p', '', 'It reads word order and context and scored higher than the email model above on public test emails, but it learned from the same mostly older data and can wrongly flag genuine modern notices. It ran entirely on this device and does not change the signal points above.'),
+      el('p', 'deep-meta', `${deep.version} · margin ${deep.margin.toFixed(2)} vs threshold ${deep.threshold.toFixed(2)}${deep.truncated ? ' · long message: only the beginning was read' : ''}`));
+    result.deep = deep;
+  } catch (error) {
+    if (run !== deepRun) return;
+    status.textContent = `The deeper model could not run in this browser (${error.message}). The result above is unaffected.`;
+  }
+}
 async function copyReport(result, button) {
-  const report = ['SignalCheck — message analysis', `Detector version: ${result.version}`, `Message type: ${result.type}`, `Message language: ${languageName(result.language)}`, `Coverage: ${result.coverage}. ${result.languageNotice}`, `Translation: ${result.translation ? result.translationOrigin + '; English rules used; English text and email models skipped' : 'not used'}`, `Concern: ${result.label}`, `Signal points: ${result.score}/100. This is not a percentage chance of a scam.`, 'Related signals share a limit; the displayed total is capped at 100.', result.model ? `Local ${result.model.kind} model (${result.model.version}): ${result.model.applicable ? result.model.matched ? 'matched' : 'screened, no match' : 'outside length or vocabulary limits'}` : 'Learned models not used for this message.', '', ...result.findings.map(f => {
+  const report = ['SignalCheck — message analysis', `Detector version: ${result.version}`, `Message type: ${result.type}`, `Message language: ${languageName(result.language)}`, `Coverage: ${result.coverage}. ${result.languageNotice}`, `Translation: ${result.translation ? result.translationOrigin + '; English rules used; English text and email models skipped' : 'not used'}`, `Concern: ${result.label}`, `Signal points: ${result.score}/100. This is not a percentage chance of a scam.`, 'Related signals share a limit; the displayed total is capped at 100.', result.model ? `Local ${result.model.kind} model (${result.model.version}): ${result.model.applicable ? result.model.matched ? 'matched' : 'screened, no match' : 'outside length or vocabulary limits'}` : 'Learned models not used for this message.', result.deep ? `Deeper on-device email model (${result.deep.version}, opt-in): ${result.deep.matched ? 'matched' : 'no match'}; margin ${result.deep.margin.toFixed(2)} vs threshold ${result.deep.threshold.toFixed(2)}. Does not change the points.` : 'Deeper on-device model not used.', '', ...result.findings.map(f => {
     const copy = getFindingExplanation(f, result);
     return `${f.title}\nWhat we found: ${copy.found}\n${f.evidence.map(e => `${e.source === 'translation' ? 'English translation evidence' : isModelFinding(f) ? 'Supporting word association' : 'Original matched text'}: ${e.text}`).join('\n')}\nWhy it matters: ${copy.why}\nWhat you can do: ${copy.next}\nKeep in mind: ${copy.limit}\nTechnical detail: ${copy.counted} ${copy.technical}`;
   }), '', 'Next steps:', ...result.actions.map((action, i) => `${i + 1}. ${action}`), '', 'Limitations: English, Spanish, and Chinese request rules; English-only text and email models trained on public spam, smishing, and phishing corpora (mostly older data). Multilingual and translated messages have no independent accuracy benchmark. Translation can alter meaning. Spam labels do not establish phishing detection accuracy. No sender authentication, attachment scan, or live link reputation check. A low score does not mean safe. False positives and missed scams are possible.'].join('\n');
@@ -226,4 +252,4 @@ async function copyReport(result, button) {
   }
 }
 $('#close-dialog').addEventListener('click', () => $('#copy-dialog').close());
-// Message content is never transmitted, stored, logged, or interpolated as HTML.
+// Message content is never stored, logged, transmitted, or interpolated as HTML.
