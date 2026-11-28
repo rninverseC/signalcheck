@@ -53,10 +53,10 @@ export const LANGUAGE_RULES = {
   ],
 };
 
-// Ends a URL at whitespace, CJK punctuation, or ASCII punctuation followed by
+// Ends a URL at whitespace, CJK punctuation, or an ASCII , ; ! followed by
 // non-ASCII text, so internationalized hostnames are skipped but Chinese prose
 // glued to a link after punctuation is kept.
-const URL_IN_PROSE = /(?:https?:\/\/|hxxps?:\/\/|www\.)(?:[^\s，。！？、；：（）「」『』,;!?]|[,;!?](?=[!-~]))+/giu;
+const URL_IN_PROSE = /(?:https?:\/\/|hxxps?:\/\/|www\.)(?:[^\s，。！？、；：（）「」『』,;!]|[,;!](?=[!-~]))+/giu;
 
 // Picks Chinese when Han characters outnumber Latin letters, so a message
 // pasted with the default English setting still gets Chinese request rules.
