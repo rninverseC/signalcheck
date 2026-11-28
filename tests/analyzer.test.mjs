@@ -134,8 +134,14 @@ test('an unencrypted link adds points only alongside a request to act or share d
   assert.equal(asks.findings.find(finding => finding.id === 'http-link').weight, 8);
 });
 
+test('OnlyFans promo spam with a link is high concern', () => {
+  const result = check('Hii sorry to text you again >.< I\'m gonna do content with my friend soon, and she is gonna upload it on her free OF, if u want to be one of the first to see it check out her page, it’s free 🙂 https://onlyfans.com/vanessapixel/c7', '', 'text');
+  assert.ok(has(result, 'adult-solicitation'));
+  assert.ok(has(result, 'adult-link'));
+  assert.equal(result.level, 'high');
+});
 test('English adult/escort lures with a link are high concern, ordinary wording is not', () => {
   const result = check('Hot singles in your area want to meet tonight! Discreet hookups, no strings: https://meet-now.example');
   assert.ok(has(result, 'adult-solicitation')); assert.ok(has(result, 'adult-link')); assert.equal(result.level, 'high');
-  for (const message of ['Can you hook up the printer to the new laptop?', 'The single women’s soccer league starts Saturday.', 'Never reply to escort spam texts.', 'Our guide escorts visitors to the museum entrance: https://museum.example/tour']) assert.equal(has(check(message), 'adult-solicitation'), false, message);
+  for (const message of ['Can you hook up the printer to the new laptop?', 'The single women’s soccer league starts Saturday.', 'Never reply to escort spam texts.', 'Our guide escorts visitors to the museum entrance: https://museum.example/tour', 'The workshop was free of charge for her friends: https://events.example', 'My cousin said OnlyFans changed its payout rules.', 'She sent me a picture of her of course: https://photos.example', 'We kept her free of charge at the clinic: https://clinic.example']) assert.equal(has(check(message), 'adult-solicitation'), false, message);
 });
