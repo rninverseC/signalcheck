@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { analyzeMessage, highlightRanges } from '../dist/analyzer.mjs';
 import { SAMPLES } from '../dist/samples.mjs';
-import { detectChinese } from '../dist/languages.mjs';
+import { detectChinese, sourceScriptMismatch } from '../dist/languages.mjs';
 import { getFindingExplanation } from '../dist/explanations.mjs';
 import { hasTranslator, translateToEnglish } from '../dist/translator.mjs';
 const check = (message, language, extra = {}) => analyzeMessage({ message, language, type: 'text', ...extra });
@@ -149,5 +149,7 @@ test('Chinese text pasted with English selected is detected, and ordinary Chines
   assert.equal(detectChinese('Meeting with 王伟 tomorrow at the office.'), null);
   assert.equal(detectChinese('こんにちは、明日の会議です。'), null);
   assert.equal(detectChinese('看这里https://x.example，同城约会，私密约会，今晚就约'), 'zh');
+  assert.equal(detectChinese('Please log in at https://银行登录.中国/验证 today.'), null);
+  assert.equal(sourceScriptMismatch('Please log in at https://银行登录.中国/验证 today.', 'en'), false);
   for (const message of ['周末一起去吃火锅吗？', '包裹已送达，请查收。', '不要回复成人交友广告。', '维修师傅提供上门服务，预约：https://repair.example']) assert.equal(has(check(message, 'zh'), 'adult-solicitation'), false, message);
 });

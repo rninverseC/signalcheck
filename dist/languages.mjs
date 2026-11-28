@@ -53,10 +53,14 @@ export const LANGUAGE_RULES = {
   ],
 };
 
+// Ends a URL at whitespace or CJK punctuation, so internationalized hostnames
+// are skipped but Chinese prose glued to a link after punctuation is kept.
+const URL_IN_PROSE = /(?:https?:\/\/|hxxps?:\/\/|www\.)[^\s，。！？、；：（）「」『』]+/giu;
+
 // Picks Chinese when Han characters outnumber Latin letters, so a message
 // pasted with the default English setting still gets Chinese request rules.
 export function detectChinese(text) {
-  const prose = String(text ?? '').replace(/(?:https?:\/\/|hxxps?:\/\/|www\.)[!-~]+/giu, '');
+  const prose = String(text ?? '').replace(URL_IN_PROSE, '');
   if (/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(prose)) return null;
   const han = prose.match(/\p{Script=Han}/gu)?.length ?? 0;
   if (han < 4 || han < (prose.match(/\p{Script=Latin}/gu)?.length ?? 0)) return null;
@@ -74,7 +78,7 @@ export function isLanguageNegated(text, start, code) {
 export function sourceScriptMismatch(text, code) {
   // Avoid a reassuring zero when a clearly different writing system was selected.
   // Strip URLs, which may legitimately have internationalized hostnames.
-  const prose = text.replace(/(?:https?:\/\/|hxxps?:\/\/|www\.)[!-~]+/giu, '');
+  const prose = text.replace(URL_IN_PROSE, '');
   if (code === 'en' || code === 'es') return /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Hangul}]{3}/u.test(prose);
   return /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Hangul}]{3}/u.test(prose);
 }
