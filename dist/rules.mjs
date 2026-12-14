@@ -27,6 +27,26 @@ export const RULES = [
     explanation: 'Gift card numbers or photos can let someone spend the card balance. Ordinary shopping for a gift card is not treated as this signal.',
   },
   {
+    id: 'gift-card-codes', title: 'Request to buy gift cards and send the codes', group: 'money', weight: 40,
+    pattern: /\b(?:buy|purchase|get|grab|pick\s+up)\b[^.!?\n]{0,70}?\bgift\s*cards?\b[\s\S]{0,140}?\b(?:send|text|email|forward)\b[^.!?\n]{0,45}?\b(?:codes?|pictures?|photos?|pics?|numbers?|pins?)\b/gi,
+    explanation: 'Being asked to buy gift cards and pass on their codes is a common impersonation scam. Gift card numbers or photos let someone spend the balance.',
+  },
+  {
+    id: 'mistaken-payment', title: 'Claims money was sent by mistake and asks for it back', group: 'money', weight: 30,
+    pattern: /\b(?:sent|paid|transferred|deposited)\b[^.!?\n]{0,70}?\b(?:by\s+(?:accident|mistake)|accidentally|in\s+error)\b[\s\S]{0,140}?\b(?:send|refund|return|transfer|pay)\b[^.!?\n]{0,30}?\bback\b|\baccidentally\s+(?:sent|paid|transferred)\b[\s\S]{0,160}?\b(?:send|refund|return|transfer|pay)\b[^.!?\n]{0,30}?\bback\b/gi,
+    explanation: 'A stranger asking you to return money sent “by mistake” is a common payment-app scam: the original payment can later be reversed. Do not send money back yourself; ask your bank or the payment app to handle it.',
+  },
+  {
+    id: 'account-transfer', title: 'Request to transfer money to a supplied account', group: 'money', weight: 20,
+    pattern: /\b(?:transfer|wire|send|pay)\b[^.!?\n]{0,60}?\bto\s+(?:this|the\s+following|the\s+new|my\s+new)\s+(?:bank\s+)?account\b/gi,
+    explanation: 'The message asks you to move money to an account it supplies. Confirm the request and the account details through a contact you already trust.',
+  },
+  {
+    id: 'repay-request', title: 'Request for money with a promise to pay it back', group: 'money', weight: 12,
+    pattern: /\b(?:can|could|would)\s+you\s+(?:please\s+)?(?:transfer|send|lend|pay|wire)\b[\s\S]{0,120}?(?:\b(?:pay|paying)\s+you\s+back\b|\breimburse\b)|\b(?:i\s+need\s+you\s+to|please)\s+(?:transfer|send|wire)\b[^.!?\n]{0,80}?\b(?:pay\s+you\s+back|reimburse)\b/gi,
+    explanation: 'Requests for money with a promise to repay are normal between people who know each other, so this adds little on its own. Check that the sender is who they say they are.',
+  },
+  {
     id: 'safe-account', title: 'Request to move money to “protect” it', group: 'money', weight: 40,
     pattern: /\b(?:move|transfer|send)\b[^.!?\n]{0,60}?\b(?:money|funds|savings|balance)\b[^.!?\n]{0,80}?\b(?:(?:safe|secure|protected|holding)\s+account|protect\s+(?:it|your\s+(?:money|funds|savings)))\b/gi,
     explanation: 'Moving money into a so-called safe account is a known bank impersonation tactic. Contact your bank using a number from your statement or official app.',
@@ -60,6 +80,16 @@ export const RULES = [
     id: 'adult-solicitation', title: 'Unsolicited adult dating or escort offer', group: 'offer', weight: 28,
     pattern: /\b(?:(?:her|my|our)\s+(?:(?:free|new|private|spicy)\s+)?(?:only\s*fans|fansly)\b|(?:onlyfans|fansly)\.com\/(?!(?:terms|legal|privacy|help|about|faq|support|blog|tos|policy|policies|aup|usc2257|contact)\b)[\w.-]+|escort\s+(?:services?|agency|agencies|girls?|ladies)|(?:vip|independent|private|local|book|hire)\s+escorts?|adult\s+(?:dating|friend\s*finder|chat|hookups?)|(?:local|discreet|casual|easy)\s+hook\s*-?\s*ups?|sugar\s+(?:daddy|daddies|baby|babies|mommy)|one[- ]night\s+stands?|(?:hot|horny|lonely|sexy|naughty)\s+(?:singles?|girls?|women|milfs?|wives|housewives)|nude\s+(?:photos?|pics?|chat)|sex\s*chat|casual\s+sex|friends?\s+with\s+benefits)\b/gi,
     explanation: 'Unsolicited adult dating and escort offers often lead to fake profiles, upfront “verification” or deposit fees, blackmail, or malicious sites.',
+  },
+  {
+    id: 'new-number', title: 'Family member claims to have a new number', group: 'identity', weight: 20,
+    pattern: /\b(?:hi|hey|hello|hiya)\s+(?:mum|mom|mam|mummy|mommy|mama|dad|daddy|papa|grandma|grandpa|gran|nan|nana)\b[\s\S]{0,220}?\b(?:(?:my|a)\s+new\s+(?:number|phone)|(?:dropped|broke|lost|smashed|cracked)\s+my\s+phone|my\s+phone\s+(?:is\s+)?(?:broke|broken|died|dead|got\s+stolen|was\s+stolen))\b/gi,
+    explanation: 'A text from an unknown number claiming to be a family member with a new phone is a common opening for a money request. Call the number you already have for that person before doing anything.',
+  },
+  {
+    id: 'boss-request', title: 'Sender says they cannot talk and needs a favour', group: 'identity', weight: 22,
+    pattern: /\b(?:in\s+a\s+(?:meeting|conference)|on\s+a\s+(?:conference\s+)?call)\b[^.!?\n]{0,60}?\b(?:can(?:'|no)?t\s+(?:talk|call|speak)|unable\s+to\s+(?:talk|call|speak))\b[\s\S]{0,60}?\b(?:i\s+need\s+you\s+to|need\s+you\s+to|can\s+you|could\s+you|please)\b/gi,
+    explanation: 'Someone claiming to be a manager who cannot take a call and needs a quick favour is a common impersonation pattern. Confirm by phoning a number you already have.',
   },
   {
     id: 'attachment', title: 'Potentially risky file extension', group: 'technical', weight: 28,

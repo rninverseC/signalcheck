@@ -1,16 +1,23 @@
-import { RULES } from './rules.mjs?v=3.4.0';
-import { normalizeText, originalEvidence, isNegated } from './text-utils.mjs?v=3.4.0';
-import { BRANDS, SHORTENERS, extractLinks, isWithin, claimedBrands, lookalikeBrands, displayedLinkMismatches } from './link-checks.mjs?v=3.4.0';
-import { classifyMessage } from './message-classifier.mjs?v=3.4.0';
+import { RULES } from './rules.mjs?v=3.5.0';
+import { normalizeText, originalEvidence, isNegated } from './text-utils.mjs?v=3.5.0';
+import { BRANDS, SHORTENERS, extractLinks, isWithin, claimedBrands, lookalikeBrands, displayedLinkMismatches } from './link-checks.mjs?v=3.5.0';
+import { classifyMessage } from './message-classifier.mjs?v=3.5.0';
 
-import { LANGUAGES, LANGUAGE_RULES, languageName, isLanguageNegated, sourceScriptMismatch } from './languages.mjs?v=3.4.0';
+import { LANGUAGES, LANGUAGE_RULES, languageName, isLanguageNegated, sourceScriptMismatch } from './languages.mjs?v=3.5.0';
 
 export { RULES, extractLinks };
-export const VERSION = '3.4.0';
+export const VERSION = '3.5.0';
 export const MAX_LENGTH = 20000;
 // Related signals share a budget: a sender mismatch and a link mismatch do
 // not count as two independent identities. Weights remain design choices.
 export const GROUP_LIMITS = { sensitive: 45, money: 45, pressure: 24, identity: 30, technical: 40, offer: 28, access: 40, greeting: 4 };
+
+const RISKY_TLDS = new Set(['top', 'xyz', 'cc', 'icu', 'click', 'vip', 'cyou', 'cfd', 'sbs', 'buzz', 'rest', 'monster', 'loan', 'tk', 'ml', 'ga', 'cf', 'gq', 'zip', 'mov', 'bond', 'quest']);
+// The text model learned from corpora whose ordinary messages are personal
+// chat, so routine notices (codes, reminders, alerts) resemble its spam class.
+// Its match only counts in full when the text asks the reader to do something.
+const ROUTINE_REPLY = /\b(?:reply|text|txt)\s+(?:stop|cancel|help|c|y|n|yes|no)\b|\b(?:or\s+)?call\s+[\d\s().+-]{7,}\s+to\s+(?:reschedule|confirm|cancel)\b|\bto\s+(?:reschedule|confirm|cancel|opt\s*out|unsubscribe)\b|\b(?:never|not|won't)\s+(?:call|text|ask|contact)\b/g;
+const TEXT_ASK = /\b(?:call|ring|dial|text|txt|reply|respond|contact|whatsapp|telegram|click|tap|visit|claim|apply|send|pay|verify|confirm|update|subscribe|order|buy|join)\b|\b\d{5}\b|\d{3}[\s.-]?\d{3,4}[\s.-]?\d{4}|\b0[89]\d{8,}/;
 
 export function analyzeMessage({ message, sender = '', type = 'email', language = 'en', translation = '', translationOrigin = 'manual' }) {
   const text = String(message ?? '').trim();
@@ -66,6 +73,7 @@ export function analyzeMessage({ message, sender = '', type = 'email', language 
     if (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(link.host) || link.host.startsWith('[')) add('ip-link', 'Link points to an IP address', 20, 'technical', 'A numeric address hides the familiar domain you might expect. This is a structural signal, not a reputation lookup.', evidence);
     if (link.hasUserInfo) add('userinfo-link', 'Misleading text before the link hostname', 28, 'technical', `Text before the @ symbol is not the destination. The actual hostname is ${link.host}.`, evidence);
     if (link.host.includes('xn--')) add('unicode-link', 'Internationalized domain needs a closer look', 12, 'technical', 'The hostname includes a punycode label. Internationalized names are legitimate, but similar-looking characters can disguise a destination.', evidence);
+    if (RISKY_TLDS.has(link.host.split('.').at(-1))) add('unusual-tld', 'Link uses a domain ending often seen in throwaway sites', 12, 'technical', `The link ends in .${link.host.split('.').at(-1)}, a low-cost ending that is common in short-lived scam sites. Many legitimate sites use it too, so this is a weak signal.`, evidence);
     const lookalikes = lookalikeBrands(link.host);
     if (lookalikes.length) add('lookalike-link', 'Link resembles an organization’s domain', 30, 'identity', `The hostname ${link.host} contains or closely resembles ${lookalikes.map(brand => brand.name).join(', ')}, outside the checker’s known domain list. This can be a lookalike or an unrelated legitimate name; verify independently.`, evidence);
     const matchesAnIdentity = identities.some(brand => brand.domains.some(domain => isWithin(link.host, domain)));
@@ -98,7 +106,7 @@ export function analyzeMessage({ message, sender = '', type = 'email', language 
         for (const match of source.normalized.text.matchAll(rule.pattern)) {
           if (source.code === 'en' ? isNegated(source.normalized.text, match.index) : isLanguageNegated(source.normalized.text, match.index, source.code)) continue;
           const login = rule.id === 'login-link';
-          add(rule.id, login ? 'Sign-in request accompanied by a link' : 'Text asks about unpaid tolls with a link', login ? 16 : 22, login ? 'sensitive' : 'money', login ? 'The wording asks you to sign in and the original message contains a link. Open the official app yourself to verify.' : 'The wording mentions unpaid tolls and the original text contains a link. Check your toll agency through a contact you already know.', [{ ...originalEvidence(source.normalized, match.index, match.index + match[0].length), source: source.source }], source.source === 'translation' ? 'English translation rule' : 'language request rule');
+          add(rule.id, login ? 'Sign-in request accompanied by a link' : 'Text asks about an unpaid toll, fine, or delivery fee with a link', login ? 16 : 22, login ? 'sensitive' : 'money', login ? 'The wording asks you to sign in and the original message contains a link. Open the official app yourself to verify.' : 'The wording mentions an unpaid toll, fine, or delivery fee and the original text contains a link. Check with the agency or carrier through a contact you already know.', [{ ...originalEvidence(source.normalized, match.index, match.index + match[0].length), source: source.source }], source.source === 'translation' ? 'English translation rule' : 'language request rule');
         }
       }
     }
@@ -126,7 +134,9 @@ export function analyzeMessage({ message, sender = '', type = 'email', language 
     };
     if (model.clues.some(findClue)) {
       const displayEvidence = model.contentClues.map(findClue).filter(Boolean).slice(0, 3);
-      if (model.kind === 'text') add('text-pattern', 'Wording resembles spam or smishing texts', 16, 'offer', 'A small model trained on public spam and smishing text messages matched the whole message’s wording pattern. Any excerpts are supporting word associations, not proof that individual words are suspicious. Spam can include advertising, not just scams. This is not a fraud probability.', displayEvidence, 'local text model');
+      const asks = links.length > 0 || TEXT_ASK.test(normalized.text.replace(ROUTINE_REPLY, ' '));
+      if (model.kind === 'text' && !asks) add('text-pattern', 'Wording resembles automated or bulk texts', 8, 'offer', 'A small model trained on public spam and smishing text messages matched the wording, but the text contains no link, number to contact, or request to act. Routine notices such as codes, reminders, and alerts often look like this, so it adds few points.', displayEvidence, 'local text model');
+      else if (model.kind === 'text') add('text-pattern', 'Wording resembles spam or smishing texts', 16, 'offer', 'A small model trained on public spam and smishing text messages matched the whole message’s wording pattern. Any excerpts are supporting word associations, not proof that individual words are suspicious. Spam can include advertising, not just scams. This is not a fraud probability.', displayEvidence, 'local text model');
       else add('email-pattern', 'Wording resembles spam or phishing emails', 16, 'offer', 'A small model trained on public spam and phishing emails matched the whole message’s wording pattern. Any excerpts are supporting word associations, not proof that individual words are suspicious. Spam can include advertising, and real account notices can use similar words. This is not a fraud probability.', displayEvidence, 'local email model');
     }
   }
