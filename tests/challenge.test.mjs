@@ -28,3 +28,8 @@ test('a warning that quotes a gift card scam is not scored as the request itself
   const result = analyzeMessage({ message: 'Several employees have reported emails pretending to be from executives asking them to buy gift cards and send the codes. Nobody at this company will ever ask you to share your password.', type: 'email' });
   assert.ok(!result.findings.some(finding => ['gift-card-codes', 'credentials'].includes(finding.id)));
 });
+
+test('an unrelated "no one" clause does not hide a later request', () => {
+  const result = analyzeMessage({ message: 'No one is available right now, send your bank account details to continue.', type: 'email' });
+  assert.ok(result.findings.some(finding => finding.id === 'financial-info'));
+});

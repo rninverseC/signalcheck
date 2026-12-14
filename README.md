@@ -59,7 +59,7 @@ Held-out public test splits, never used for training or threshold selection ("fl
 | --- | --- | ---: | ---: |
 | Text: 147 spam/smishing, 774 ordinary | Frozen v1 rules | 7 (4.8%) | 0 (0%) |
 | | Text model | 137 (93.2%) | 4 (0.5%) |
-| | Full checker | 131 (89.1%) | 3 (0.4%) |
+| | Full checker | 132 (89.8%) | 3 (0.4%) |
 | Email: 3,437 spam/phishing, 3,001 ordinary | Frozen v1 rules | 615 (17.9%) | 88 (2.9%) |
 | | Email model | 3,083 (89.7%) | 29 (1.0%) |
 | | Full checker | 3,085 (89.8%) | 84 (2.8%) |
