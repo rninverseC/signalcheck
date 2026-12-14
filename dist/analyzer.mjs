@@ -16,8 +16,8 @@ const RISKY_TLDS = new Set(['top', 'xyz', 'cc', 'icu', 'click', 'vip', 'cyou', '
 // The text model learned from corpora whose ordinary messages are personal
 // chat, so routine notices (codes, reminders, alerts) resemble its spam class.
 // Its match only counts in full when the text asks the reader to do something.
-const ROUTINE_REPLY = /\b(?:reply|text|txt)\s+(?:stop|cancel|help|c|y|n|yes|no)\b|\b(?:or\s+)?call\s+[\d\s().+-]{7,}\s+to\s+(?:reschedule|confirm|cancel)\b|\bto\s+(?:reschedule|confirm|cancel|opt\s*out|unsubscribe)\b|\b(?:never|not|won't)\s+(?:call|text|ask|contact)\b/g;
-const TEXT_ASK = /\b(?:call|ring|dial|text|txt|reply|respond|contact|whatsapp|telegram|click|tap|visit|claim|apply|send|pay|verify|confirm|update|subscribe|order|buy|join)\b|\b\d{5}\b|\d{3}[\s.-]?\d{3,4}[\s.-]?\d{4}|\b0[89]\d{8,}/;
+const ROUTINE_REPLY = /\b(?:reply|text|txt)\s+(?:stop|cancel|help)\b|\b(?:reply|text|txt)\s+(?:c|y|n|yes|no)\s+to\s+(?:confirm|cancel|reschedule)\b|\b(?:or\s+)?call\s+[\d\s().+-]{7,}\s+to\s+(?:reschedule|confirm|cancel)\b|\bto\s+(?:reschedule|confirm|cancel|opt\s*out|unsubscribe)\b|\b(?:never|not|won't)\s+(?:call|text|ask|contact)\b/g;
+const TEXT_ASK = /\b(?:call|ring|dial|text|txt|reply|respond|contact|whatsapp|telegram|click|tap|visit|claim|apply|send|pay|verify|confirm|update|subscribe|order|buy|join|download|install|message|msg|dm|fill|submit|enter)\b|\b\d{5}\b|\d{3}[\s.-]?\d{3,4}[\s.-]?\d{4}|\b0[89]\d{8,}/;
 
 export function analyzeMessage({ message, sender = '', type = 'email', language = 'en', translation = '', translationOrigin = 'manual' }) {
   const text = String(message ?? '').trim();
