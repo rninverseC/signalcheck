@@ -65,7 +65,7 @@ Library versions are recorded in [research/model-evaluation.json](research/model
 | --- | ---: | ---: | ---: | ---: |
 | Frozen v1 rules | 7 / 147 | 0 / 774 | 100% | 4.8% |
 | Text model | 137 / 147 | 4 / 774 | 97.2% | 93.2% |
-| Full checker | 136 / 147 | 4 / 774 | 97.1% | 92.5% |
+| Full checker | 132 / 147 | 3 / 774 | 97.8% | 89.8% |
 
 By source (model): Mendeley smishing 22/23, Mendeley spam 26/28, UCI spam 89/96; ordinary false positives 1/76 Mendeley and 3/698 UCI.
 

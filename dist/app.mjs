@@ -1,9 +1,9 @@
-import { analyzeMessage, highlightRanges, MAX_LENGTH } from './analyzer.mjs?v=3.4.0';
-import { getFindingExplanation, getScoreExplanation } from './explanations.mjs?v=3.4.0';
-import { detectChinese, languageName } from './languages.mjs?v=3.4.0';
-import { hasTranslator, translateToEnglish } from './translator.mjs?v=3.4.0';
-import { SAMPLES } from './samples.mjs?v=3.4.0';
-import { checkDeep, DEEP_MINIMUM_WORDS } from './deep-model.mjs?v=3.4.0';
+import { analyzeMessage, highlightRanges, MAX_LENGTH } from './analyzer.mjs?v=3.5.0';
+import { getFindingExplanation, getScoreExplanation } from './explanations.mjs?v=3.5.0';
+import { detectChinese, languageName } from './languages.mjs?v=3.5.0';
+import { hasTranslator, translateToEnglish } from './translator.mjs?v=3.5.0';
+import { SAMPLES } from './samples.mjs?v=3.5.0';
+import { checkDeep, DEEP_MINIMUM_WORDS } from './deep-model.mjs?v=3.5.0';
 
 const isModelFinding = finding => /^(?:text|email)-pattern$/.test(finding.id);
 

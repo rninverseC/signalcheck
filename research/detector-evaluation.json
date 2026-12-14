@@ -54,7 +54,7 @@
   },
   "public_text_test": {
     "warning": "Public SMS ham, spam, and smishing labels (UCI 2011, Mendeley). Not modern-scam ground truth. No further tuning on these test results.",
-    "inference_parity_max_error": 1.4288925598293645e-10,
+    "inference_parity_max_error": 1.4382450785888068e-10,
     "baseline_v1": {
       "true_positive": 7,
       "false_positive": 0,
@@ -67,15 +67,15 @@
       "accuracy": 0.84799
     },
     "current": {
-      "true_positive": 136,
-      "false_positive": 4,
-      "true_negative": 770,
-      "false_negative": 11,
+      "true_positive": 132,
+      "false_positive": 3,
+      "true_negative": 771,
+      "false_negative": 15,
       "messages": 921,
-      "precision": 0.97143,
-      "recall": 0.92517,
-      "false_positive_rate": 0.00517,
-      "accuracy": 0.98371
+      "precision": 0.97778,
+      "recall": 0.89796,
+      "false_positive_rate": 0.00388,
+      "accuracy": 0.98046
     },
     "runtime_model_only": {
       "true_positive": 137,
@@ -91,7 +91,7 @@
   },
   "public_email_test": {
     "warning": "Public email ham, spam, and phishing labels (SpamAssassin, Enron-Spam, Nazario, synthetic LLMGen). Sources differ in era and collection method. No further tuning on these test results.",
-    "inference_parity_max_error": 1.4645795687329155e-10,
+    "inference_parity_max_error": 1.3464607206969958e-10,
     "baseline_v1": {
       "true_positive": 615,
       "false_positive": 88,

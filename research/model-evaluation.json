@@ -2,7 +2,7 @@
   "text": {
     "model": "text-tfidf-logistic-2",
     "exported_file": "dist/text-model.mjs",
-    "model_bytes": 156301,
+    "model_bytes": 156300,
     "sources": [
       "mendeley-smishing",
       "uci-sms"
@@ -23,7 +23,7 @@
     "excluded_identity_terms": [],
     "minimum_corpora_per_feature": 0,
     "regularization_C": 8.0,
-    "threshold": -1.337275785087753,
+    "threshold": -1.337275784987265,
     "threshold_rule": "highest validation recall with false-positive rate <= 0.01",
     "test_used_for_training_or_threshold_selection": false,
     "training_libraries": {
@@ -175,7 +175,7 @@
   "email": {
     "model": "email-tfidf-logistic-1",
     "exported_file": "dist/email-model.mjs",
-    "model_bytes": 237695,
+    "model_bytes": 237717,
     "sources": [
       "enron-spam",
       "llmgen-phishing",
@@ -223,7 +223,7 @@
     ],
     "minimum_corpora_per_feature": 2,
     "regularization_C": 16.0,
-    "threshold": 1.3417602475013255,
+    "threshold": 1.341759727747519,
     "threshold_rule": "highest validation recall with false-positive rate <= 0.01",
     "test_used_for_training_or_threshold_selection": false,
     "training_libraries": {
