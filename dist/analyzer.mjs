@@ -1,12 +1,12 @@
-import { RULES } from './rules.mjs?v=3.3.0';
-import { normalizeText, originalEvidence, isNegated } from './text-utils.mjs?v=3.3.0';
-import { BRANDS, SHORTENERS, extractLinks, isWithin, claimedBrands, lookalikeBrands, displayedLinkMismatches } from './link-checks.mjs?v=3.3.0';
-import { classifyMessage } from './message-classifier.mjs?v=3.3.0';
+import { RULES } from './rules.mjs?v=3.4.0';
+import { normalizeText, originalEvidence, isNegated } from './text-utils.mjs?v=3.4.0';
+import { BRANDS, SHORTENERS, extractLinks, isWithin, claimedBrands, lookalikeBrands, displayedLinkMismatches } from './link-checks.mjs?v=3.4.0';
+import { classifyMessage } from './message-classifier.mjs?v=3.4.0';
 
-import { LANGUAGES, LANGUAGE_RULES, languageName, isLanguageNegated, sourceScriptMismatch } from './languages.mjs?v=3.3.0';
+import { LANGUAGES, LANGUAGE_RULES, languageName, isLanguageNegated, sourceScriptMismatch } from './languages.mjs?v=3.4.0';
 
 export { RULES, extractLinks };
-export const VERSION = '3.1.0';
+export const VERSION = '3.4.0';
 export const MAX_LENGTH = 20000;
 // Related signals share a budget: a sender mismatch and a link mismatch do
 // not count as two independent identities. Weights remain design choices.
@@ -73,6 +73,9 @@ export function analyzeMessage({ message, sender = '', type = 'email', language 
     if (identities.length && !matchesAnIdentity && asksForAction) add('brand-link', 'Link domain differs from the claimed organization', 22, 'identity', `The message appears to identify itself with ${identities.map(brand => brand.name).join(', ')}, but the link hostname is ${link.host}. Third-party services can be legitimate; this limited domain list is not comprehensive.`, evidence);
   }
   for (const mismatch of displayedLinkMismatches(text)) add('displayed-link', 'Displayed link and destination do not agree', 35, 'technical', `The pasted link shows ${mismatch.displayedHost}, but its destination is ${mismatch.actualHost}. Tracking redirects may have legitimate explanations, but verify before following it.`, [mismatch.evidence]);
+
+  const adultOffer = findings.find(finding => finding.id === 'adult-solicitation');
+  if (adultOffer && links.length) add('adult-link', 'Adult offer sends you to an outside link', 12, 'technical', `The adult or dating offer points to ${links[0].host}. Such links often lead to sign-up fees, fake profiles, or sites that collect card or personal details. This checker does not visit links.`, links.slice(0, 2).map(link => ({ text: link.raw, start: link.start, end: link.end, source: 'message' })));
 
   let senderDomain = null;
   if (type === 'email' && senderText) {

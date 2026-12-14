@@ -49,7 +49,7 @@ test('guided practice separates a dangerous request from a code and an ordinary 
   assert.equal(analyzeMessage(SAMPLES.otp).findings.some(f => f.id === 'credentials'), false);
 });
 test('all configured rules and structural checks have plain-language guidance', () => {
-  const ids = new Set([...RULES.map(rule => rule.id), 'short-link', 'http-link', 'ip-link', 'userinfo-link', 'unicode-link', 'lookalike-link', 'brand-link', 'displayed-link', 'brand-sender', 'login-link', 'toll-payment', 'text-pattern', 'email-pattern']);
+  const ids = new Set([...RULES.map(rule => rule.id), 'short-link', 'http-link', 'ip-link', 'userinfo-link', 'unicode-link', 'lookalike-link', 'brand-link', 'displayed-link', 'brand-sender', 'login-link', 'toll-payment', 'text-pattern', 'email-pattern', 'adult-link']);
   for (const id of ids) {
     assert.ok(EXPLANATIONS[id], id);
     for (const field of ['why','next','limit']) assert.ok(EXPLANATIONS[id][field].length > 20, `${id}.${field}`);
