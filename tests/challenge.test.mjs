@@ -33,3 +33,8 @@ test('an unrelated "no one" clause does not hide a later request', () => {
   const result = analyzeMessage({ message: 'No one is available right now, send your bank account details to continue.', type: 'email' });
   assert.ok(result.findings.some(finding => finding.id === 'financial-info'));
 });
+
+test('a present-tense "no one asks you to share your password" notice is not a request', () => {
+  const result = analyzeMessage({ message: 'No one at the bank asks you to share your password.', type: 'email' });
+  assert.ok(!result.findings.some(finding => finding.id === 'credentials'));
+});
